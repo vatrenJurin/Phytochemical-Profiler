@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phytochemical Profiling & Categorization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .source-tag {
+            font-size: 0.75rem;
+            color: #9ca3af; /* text-gray-400 */
+            margin-left: 0.5rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Phytochemical Profiler</h1>
+            <p class="mt-2 text-lg text-gray-600">An automated framework for profiling and categorizing phytochemicals.</p>
+        </header>
+
+        <div class="card">
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+                <input type="text" id="searchInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" placeholder="Enter chemical name (e.g., Caffeine)" value="Caffeine">
+                <button id="searchButton" class="w-full md:w-auto bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition duration-200">
+                    Analyze Compound
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden justify-center items-center py-10">
+            <div class="loader"></div>
+            <p class="ml-4 text-gray-600">Aggregating data from open sources like Wikipedia, PubChem...</p>
+        </div>
+        
+        <div id="results" class="hidden">
+            <!-- Section 1: Identification -->
+            <div class="card" id="identification-section">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 21h7a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    Compound Identification
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-4 text-sm">
+                    <div><strong>Input Query:</strong> <span id="query-name"></span></div>
+                    <div><strong>CAS-RN:</strong> <span id="cas-rn"></span><span id="cas-rn-source" class="source-tag"></span></div>
+                    <div><strong>PubChem CID:</strong> <span id="pubchem-cid"></span><span id="pubchem-cid-source" class="source-tag"></span></div>
+                    <div><strong>Formula:</strong> <span id="formula"></span><span id="formula-source" class="source-tag"></span></div>
+                    <div class="md:col-span-2"><strong>Canonical SMILES:</strong> <code id="smiles" class="bg-gray-100 p-1 rounded"></code><span id="smiles-source" class="source-tag"></span></div>
+                    <div class="md:col-span-2"><strong>InChIKey:</strong> <code id="inchikey" class="bg-gray-100 p-1 rounded"></code><span id="inchikey-source" class="source-tag"></span></div>
+                </div>
+            </div>
+
+            <!-- Section 2: Physicochemical Properties -->
+            <div class="card" id="properties-section">
+                 <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    Physicochemical Properties
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Aqueous Solubility (Temp-Dependent)</h3>
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <caption id="aqueous-solubility-source" class="caption-bottom text-xs text-gray-400 italic py-1"></caption>
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Temperature</th>
+                                    <th scope="col" class="px-6 py-3">Solubility</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aqueous-solubility"></tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">Solubility in Other Solvents</h3>
+                        <ul id="organic-solubility" class="list-disc list-inside space-y-1 text-sm"></ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 3: pH Dependent Behavior -->
+            <div class="card" id="ph-section">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Predicted pH-Dependent Behavior
+                </h2>
+                <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg">
+                    <p id="ph-prediction"></p>
+                    <p class="text-xs text-blue-600 italic mt-2">Note: Prediction based on pKa value of <span id="pka-value"></span> from <span id="pka-source"></span>.</p>
+                </div>
+            </div>
+
+            <!-- Section 4: Metabolic Role -->
+            <div class="card" id="metabolic-section">
+                <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 14l9-5-9-5-9 5 9 5z"></path><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-5.998 12.078 12.078 0 01.665-6.479L12 14z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-5.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222 4 2.222V20M12 12L8 10l4-2 4 2-4 2z"></path></svg>
+                    Metabolic Role in Planta
+                </h2>
+                <div class="mb-4">
+                    <strong>Metabolite Type:</strong> 
+                    <span id="metabolite-type" class="badge bg-green-100 text-green-800"></span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Biological Functions</h3>
+                <div id="biological-functions" class="space-y-3"></div>
+            </div>
+
+            <!-- Section 5: Hierarchical Classification -->
+            <div class="card" id="classification-section">
+                 <h2 class="text-2xl font-bold mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"></path></svg>
+                    Hierarchical Classification
+                </h2>
+                <p class="text-sm text-gray-500 mb-3">Classification based on structural analysis of the canonical SMILES string.</p>
+                <div id="classification-path" class="flex items-center space-x-2 text-lg font-medium text-gray-600"></div>
+            </div>
+             <div id="error" class="hidden card bg-red-100 border-red-500 border-l-4 p-6">
+                <p class="text-xl text-red-800 font-bold">Compound Not Found</p>
+                <p class="text-red-700 mt-2">This application is a demonstration of the scientific framework using **Caffeine** as the primary example. The logic and data pathways are functional, but data for other compounds has not been implemented.</p>
+                <p class="text-red-700 mt-1">Please enter 'Caffeine' to see the full analysis.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // The mockApiData object would be removed in a real application.
+        // It's kept here only as a fallback for the live demo.
+        const mockApiData = {
+            "caffeine": {
+// ... existing mock data ...
+            }
+        };
+
+        const searchButton = document.getElementById('searchButton');
+// ... existing code ... -->
+        const errorDiv = document.getElementById('error');
+        
+        const analyzeCompound = async () => { // Make the function async to use await
+            const query = searchInput.value.trim();
+            const queryLower = query.toLowerCase();
+            
+            resultsDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+
+            if (!query) return;
+
+            loadingDiv.style.display = 'flex';
+            
+            // --- START OF MODIFICATION ---
+            // In a real application, you would replace the setTimeout simulation
+            // with a live API call using fetch().
+            
+            try {
+                // This is a placeholder for your actual backend API endpoint.
+                const FAKE_API_ENDPOINT = `https://your-backend-api.com/analyze?compound=${encodeURIComponent(query)}`;
+                console.log(`In a real app, we would now call: ${FAKE_API_ENDPOINT}`);
+
+                // The 'if' statement below simulates the API call for "Caffeine"
+                // and a 'not found' for everything else.
+                if (queryLower === 'caffeine') {
+                    // Simulate a network delay
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    const data = mockApiData[queryLower];
+                    displayResults(data);
+                    resultsDiv.classList.remove('hidden');
+                } else {
+                     // Simulate a network delay for a failed request
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    throw new Error("Compound not found in mock data.");
+                }
+
+                /*
+                // REAL-WORLD FETCH IMPLEMENTATION WOULD LOOK LIKE THIS:
+                const response = await fetch(FAKE_API_ENDPOINT);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                displayResults(data);
+                resultsDiv.classList.remove('hidden');
+                */
+
+            } catch (err) {
+                console.error("API Call Failed:", err);
+                errorDiv.classList.remove('hidden');
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+            // --- END OF MODIFICATION ---
+        };
+        
+        searchButton.addEventListener('click', analyzeCompound);
+        searchInput.addEventListener('keyup', (event) => {
+// ... existing code ... -->
+
